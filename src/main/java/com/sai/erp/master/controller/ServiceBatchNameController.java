@@ -66,10 +66,10 @@ public class ServiceBatchNameController {
     //used for service stock taking 
     //........fetches service veh details by chassis no, uses this api...........
     @GetMapping("/srAccDetailsByChassisNo")
-    public SaiResponse srAccDetailsByChassisNo(@RequestParam String chassisNo, @RequestParam Integer ouId) throws Exception {
+    public SaiResponse srAccDetailsByChassisNo(@RequestParam String chassisNo, @RequestParam String locCd) throws Exception {
         SaiResponse apiResponse;
         try {
-            List<Map> codeList = servRepo.getByChassisNo(chassisNo, ouId);
+            List<Map> codeList = servRepo.getByChassisNo(chassisNo, locCd);
 
             if (codeList != null && !codeList.isEmpty()) {
                 apiResponse = new SaiResponse(200, "Details Found Successfully", codeList);
@@ -86,10 +86,10 @@ public class ServiceBatchNameController {
     //used for service stock taking 
     //........fetches service veh details by job card no, uses this api...........
     @GetMapping("/srAccDetailsByJobCardNo")
-    public SaiResponse srAccDetailsByJobCardNo(@RequestParam String jobCardNo) throws Exception {
+    public SaiResponse srAccDetailsByJobCardNo(@RequestParam String jobCardNo, @RequestParam String locCd) throws Exception {
         SaiResponse apiResponse;
         try {
-            List<Map> codeList = servRepo.getByJobCardNo(jobCardNo);
+            List<Map> codeList = servRepo.getByJobCardNo(jobCardNo, locCd);
 
             if (codeList != null && !codeList.isEmpty()) {
                 apiResponse = new SaiResponse(200, "Details Found Successfully", codeList);

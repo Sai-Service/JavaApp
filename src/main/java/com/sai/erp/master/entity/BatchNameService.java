@@ -26,9 +26,9 @@ public class BatchNameService implements Serializable {
 
     @Id
     @Basic(optional = false)
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private BigDecimal id;
+    private Integer id;
     @Column(name = "REG_NO")
     private String regNo;
     @Column(name = "VIN")
@@ -72,20 +72,18 @@ public class BatchNameService implements Serializable {
     private String attribute3;
     private String attribute4;
     private String attribute5;
-    
-    public BatchNameService(){
-        
+
+    public BatchNameService() {
+
     }
 
-    public BigDecimal getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(BigDecimal id) {
+    public void setId(Integer id) {
         this.id = id;
     }
-    
-    
 
     public String getRegNo() {
         return regNo;
@@ -278,7 +276,5 @@ public class BatchNameService implements Serializable {
     public void setAttribute5(String attribute5) {
         this.attribute5 = attribute5;
     }
-    
-    
-    
+
 }
