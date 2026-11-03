@@ -873,4 +873,10 @@ public interface SsDmsVehDemoDao extends CrudRepository<SsDmsVehDemo, Integer> {
             + "  AND CII.INSTANCE_NUMBER = :regNo",
             nativeQuery = true)
     String getLocationNameByRegNo(@Param("regNo") String regNo);
+
+      @Query(value = "select * from ss_dms_veh_demo where sob_enq_det= :enqNo ",
+            nativeQuery = true)
+    public List<Map> getDetByEnqNo(@Param("enqNo") String enqNo);
+
+    public Optional<SsDmsVehDemo> findFirstBySobEnqDet(String enqNo);
 }

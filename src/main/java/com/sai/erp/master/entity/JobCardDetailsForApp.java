@@ -40,7 +40,7 @@ public class JobCardDetailsForApp implements Serializable {
     private String customerName;
 
     @Column(name = "JOB_CARD_DATE_TIME", length = 50)
-    private String jobCardDateTime;
+    private Date jobCardDateTime;
 
     @Column(name = "PHONE_NO", length = 20)
     private String phoneNo;
@@ -142,11 +142,11 @@ public class JobCardDetailsForApp implements Serializable {
         this.customerName = customerName;
     }
 
-    public String getJobCardDateTime() {
+    public Date getJobCardDateTime() {
         return jobCardDateTime;
     }
 
-    public void setJobCardDateTime(String jobCardDateTime) {
+    public void setJobCardDateTime(Date jobCardDateTime) {
         this.jobCardDateTime = jobCardDateTime;
     }
 

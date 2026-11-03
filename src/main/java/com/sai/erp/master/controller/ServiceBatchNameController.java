@@ -45,10 +45,10 @@ public class ServiceBatchNameController {
 //    used for SERVICE stock taking 
 //    ..............to fetch veh details by reg no scan, uses this api...........
     @GetMapping("/srAccDetailsByRegNo")
-    public SaiResponse srAccDetailsByRegNo(@RequestParam String regNo) throws Exception {
+    public SaiResponse srAccDetailsByRegNo(@RequestParam String regNo, @RequestParam String locCd) throws Exception {
         SaiResponse apiResponse;
         try {
-            List<Map> codeList = servRepo.getByRegNo(regNo);
+            List<Map> codeList = servRepo.getByRegNoAndLocCd(regNo, locCd);
 
             if (codeList != null && !codeList.isEmpty()) {
                 apiResponse = new SaiResponse(200, "Details Found Successfully", codeList);

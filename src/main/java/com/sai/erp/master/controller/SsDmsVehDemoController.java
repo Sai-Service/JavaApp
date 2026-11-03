@@ -9,11 +9,11 @@ import com.sai.erp.SaiResponse;
 import com.sai.erp.master.dao.SsDmsManualGpVhDao;
 import com.sai.erp.master.dao.SsDmsVehDemoDao;
 import com.sai.erp.master.dao.SsVehStockLoginDao;
+import com.sai.erp.master.dto.DemoVehFeedbackDto;
 import com.sai.erp.master.dto.DemoVehInDto;
 import com.sai.erp.master.dto.DemoVehOutDto;
 import com.sai.erp.master.entity.SsDmsManualGpVh;
 import com.sai.erp.master.entity.SsDmsVehDemo;
-import com.sai.erp.master.entity.SsVehStockLogin;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Calendar;
@@ -304,7 +304,7 @@ public class SsDmsVehDemoController {
 
         try {
 
-            String  vehLocation = demoVehRepo.getLocationNameByRegNo(regNo);
+            String vehLocation = demoVehRepo.getLocationNameByRegNo(regNo);
 
             Optional<SsDmsVehDemo> existDemoVeh
                     = demoVehRepo.findFirstByRegNoAndLocationOrderByCreationDateDesc(
@@ -709,7 +709,7 @@ public class SsDmsVehDemoController {
         try {
 
             // Get location where the vehicle is currently available
-            String  vehLocation
+            String vehLocation
                     = demoVehRepo.getLocationNameByRegNo(regNo);
 
             List<Map> codeList
@@ -961,5 +961,59 @@ public class SsDmsVehDemoController {
 //
 //        return apiResponse;
 //    }
+
+    @GetMapping("/getDetByEnqNo")
+    public SaiResponse getDetByEnqNo(@RequestParam String enqNo)
+            throws Exception {
+        SaiResponse apiResponse;
+        try {
+
+            List<Map> codeList = demoVehRepo.getDetByEnqNo(enqNo);
+
+            apiResponse = new SaiResponse(200, "Details Found Successfully", codeList);
+        } catch (Exception e) {
+            apiResponse = new SaiResponse(400, "Details not found", "Details not found");
+        }
+        return apiResponse;
+
+    }
+
+    @PutMapping("/demoVehFeedback")
+    public SaiResponse demoVehFeedback(@RequestBody DemoVehFeedbackDto input) throws Exception {
+        SaiResponse apiResponse = null;
+        try {
+
+            Calendar calendar = Calendar.getInstance();
+            java.util.Date currentDate = calendar.getTime();
+
+            LocalDateTime now = LocalDateTime.now();
+            Timestamp dateTime = Timestamp.valueOf(now);
+
+            Optional<SsDmsVehDemo> existDemoVeh = demoVehRepo.findFirstBySobEnqDet(input.getEnqNo());
+            SsDmsVehDemo existDemoVeh1 = existDemoVeh.isPresent() ? existDemoVeh.get() : null;
+
+            if (existDemoVeh1 == null) {
+                apiResponse = new SaiResponse(400, "Enquiry No. Not Found.", input.getEnqNo());
+                return apiResponse;
+            } else {
+
+                existDemoVeh1.setFeedback(input.getFeedback());
+                existDemoVeh1.setUpdatedBy(input.getUpdatedBy());
+                existDemoVeh1.setUpdationDate(currentDate);
+
+                demoVehRepo.save(existDemoVeh1);
+
+                apiResponse = new SaiResponse(200, "Feedback taken successfully.", existDemoVeh1);
+                return apiResponse;
+
+            }
+
+        } catch (Exception e) {
+
+            apiResponse = new SaiResponse(400, "Feedback filling failed", "Feedback filling failed");
+            return apiResponse;
+        }
+
+    }
 
 }

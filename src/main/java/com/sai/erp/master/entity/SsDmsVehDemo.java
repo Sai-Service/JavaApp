@@ -96,6 +96,9 @@ public class SsDmsVehDemo implements Serializable {
     @Column(name = "SOB_ENQ_DET")
     private String sobEnqDet;
 
+    @Column(name = "FEEDBACK")
+    private String feedback;
+
     public SsDmsVehDemo() {
 
     }
@@ -364,6 +367,12 @@ public class SsDmsVehDemo implements Serializable {
         this.sobEnqDet = sobEnqDet;
     }
 
-    
-    
+    public String getFeedback() {
+        return feedback;
+    }
+
+    public void setFeedback(String feedback) {
+        this.feedback = feedback;
+    }
+
 }
