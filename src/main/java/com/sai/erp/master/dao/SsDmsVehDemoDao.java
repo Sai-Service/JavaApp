@@ -756,7 +756,7 @@ public interface SsDmsVehDemoDao extends CrudRepository<SsDmsVehDemo, Integer> {
             + "    WHEN d.vin IS NOT NULL AND d.in_time IS NULL THEN 'OUT FOR DEMO'\n"
             + "     ELSE 'AVAILABLE'\n"
             + "    END AS status,\n"
-            + "    CASE WHEN d.in_time IS NULL THEN d.out_time END AS out_time,\n"
+            + "    CASE WHEN d.in_time IS NULL THEN TO_CHAR(d.out_time, 'DD-MM-YYYY HH24:MI:SS') END AS out_time,\n"
             + "     CASE WHEN d.in_time IS NULL THEN d.created_by END AS created_by,\n"
             + "     CASE WHEN d.in_time IS NULL THEN d.attribute3 END AS attribute3,\n"
             + "    CASE WHEN d.in_time IS NULL THEN d.cust_name END AS cust_name,\n"

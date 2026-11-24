@@ -98,18 +98,21 @@ public interface SsDmsStockServiceDao extends CrudRepository<SsDmsStockService, 
 //            + "NVL(status,'-') status, OUID from SS_DMS_INV_STOCK_SERVICE where VEH_STATUS not in ('DELIVERED')  AND REGNO=?1 ", nativeQuery = true)
 //    public List<Map> getByRegNo(String regNo);
     // query for stock taking details by reg no - SERVICE
-    @Query(value = "select ab.* from (select aa.REG_NO as regNo,\n"
-            + "(select a.vin from (select vin from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) vin,\n"
-            + "(select a.job_card_no from (select job_card_no from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) jobCardNo,\n"
-            + "(select a.CHASSIS_num from (select CHASSIS_num from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) chassisNo,\n"
-            + "(select a.ENGINE_NUM from (select ENGINE_NUM from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) engineNo,\n"
-            + "(select a.CUST_NAME from (select CUST_NAME from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) custName,\n"
-            + "(select a.LOC_CD from (select LOC_CD from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) locCd,\n"
-            + "(select a.srv_advisor from (select srv_advisor from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) serviceAdvisor,\n"
-            + "(select a.model from (select model from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) model\n"
-            + "from ss_jobcarddetails_for_app aa)ab\n"
-            + "where regNo not in (select VEHICLE_NO from SS_GATE_PASS_SERVICE where VEHICLE_NO=regNo and SERVICE_REQUEST_NUMBER=jobCardNo)\n"
-            + "and regNo=:regNo AND LOCCD=:locCd ", nativeQuery = true)
+    @Query(value = " select distinct ab.* from (select aa.REGNO as regNo,\n" +
+"            (select a.vin from (select vin from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) vin,\n" +
+"            (select a.trans_ref_num from (select trans_ref_num from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) jobCardNo,\n" +
+"            (select a.CHASSIS_num from (select CHASSIS_num from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) chassisNo,\n" +
+"            (select a.ENGINE_NUM from (select ENGINE_NUM from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) engineNo,\n" +
+"            (select a.CUST_NAME from (select CUST_NAME from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) custName,\n" +
+"           -- (select a.LOC_CD from (select LOC_CD from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) locCd,\n" +
+"           (select LOC_CD from (select LOC_CD from ss_stock_location_master sd where aa.DMSLOCATION=loc_cd))locCd,\n" +
+"            (select a.EXECUTIVE from (select EXECUTIVE from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) serviceAdvisor,\n" +
+"            (select a.VARIANT_CD from (select VARIANT_CD from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) model\n" +
+"            from SS_DMS_INV_STOCK_TAKING_SR aa\n" +
+"            where regNo=:regNo\n" +
+"            and regNo not in (select VEHICLE_NO from SS_GATE_PASS_SERVICE where VEHICLE_NO=regNo and SERVICE_REQUEST_NUMBER=jobCardNo)\n" +
+"            )ab\n" +
+"           where LOCCD=:locCd", nativeQuery = true)
     public List<Map> getByRegNoAndLocCd(String regNo, String locCd);
 
 //    //query for stock taking details by chassis no - SERVICE 
@@ -118,18 +121,24 @@ public interface SsDmsStockServiceDao extends CrudRepository<SsDmsStockService, 
 //            + "                  NVL(status,'-') status, OUID from SS_DMS_INV_STOCK_SERVICE where VEH_STATUS not in ('DELIVERED')  AND chassisno=?1 and ouid=?2 ", nativeQuery = true)
 //    public List<Map> getByChassisNo(String chassisNo, Integer ouId);
     //query for stock taking details by chassis no - SERVICE 
-    @Query(value = " select ab.* from (select aa.REG_NO as regNo,\n"
-            + "(select a.vin from (select vin from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) vin,\n"
-            + "(select a.job_card_no from (select job_card_no from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) jobCardNo,\n"
-            + "(select a.CHASSIS_num from (select CHASSIS_num from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) chassisNo,\n"
-            + "(select a.ENGINE_NUM from (select ENGINE_NUM from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) engineNo,\n"
-            + "(select a.CUST_NAME from (select CUST_NAME from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) custName,\n"
-            + "(select a.LOC_CD from (select LOC_CD from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) locCd,\n"
-            + "(select a.srv_advisor from (select srv_advisor from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) serviceAdvisor,\n"
-            + "(select a.model from (select model from gd_fdi_trans where ge1=aa.REG_NO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) model\n"
-            + "from ss_jobcarddetails_for_app aa)ab\n"
-            + "where regNo not in (select VEHICLE_NO from SS_GATE_PASS_SERVICE where VEHICLE_NO=regNo and SERVICE_REQUEST_NUMBER=jobCardNo)\n"
-            + "and chassisNo=:chassisNo and locCd=:locCd  ", nativeQuery = true)
+    @Query(value = " select distinct ab.* from (select aa.REGNO as regNo,\n" +
+"            (select a.vin from (select vin from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) vin,\n" +
+"            (select a.trans_ref_num from (select trans_ref_num from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) jobCardNo,\n" +
+"            (select a.CHASSIS_num from (select CHASSIS_num from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) chassisNo,\n" +
+"           -- CHASSISNO chassisNo,\n" +
+"            (select a.ENGINE_NUM from (select ENGINE_NUM from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) engineNo,\n" +
+"           --ENGINENO engineNo,\n" +
+"            (select a.CUST_NAME from (select CUST_NAME from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) custName,\n" +
+"          -- (select a.LOC_CD from (select LOC_CD from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) locCd,\n" +
+"           (select LOC_CD from (select LOC_CD from ss_stock_location_master sd where aa.DMSLOCATION=loc_cd))locCd,\n" +
+"            (select a.EXECUTIVE from (select EXECUTIVE from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) serviceAdvisor,\n" +
+"            (select a.VARIANT_CD from (select VARIANT_CD from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1) model\n" +
+"            from SS_DMS_INV_STOCK_TAKING_SR aa\n" +
+"            --where aa.CHASSISNO=:CHASSIS_num\n" +
+"            where regNo not in (select VEHICLE_NO from SS_GATE_PASS_SERVICE where VEHICLE_NO=regNo and SERVICE_REQUEST_NUMBER=jobCardNo)\n" +
+"            )ab\n" +
+"           where LOCCD=:locCd\n" +
+"           and chassisno=:chassisNo ", nativeQuery = true)
     public List<Map> getByChassisNo(String chassisNo, String locCd);
 
     // query for stock taking details by job card no - SERVICE
