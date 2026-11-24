@@ -44,23 +44,58 @@ public class ServiceBatchNameController {
 
 //    used for SERVICE stock taking 
 //    ..............to fetch veh details by reg no scan, uses this api...........
+//    @GetMapping("/srAccDetailsByRegNo")
+//    public SaiResponse srAccDetailsByRegNo(@RequestParam String regNo, @RequestParam String locCd) throws Exception {
+//        SaiResponse apiResponse;
+//        try {
+//            List<Map> codeList = servRepo.getByRegNoAndLocCd(regNo, locCd);
+//
+//            if (codeList != null && !codeList.isEmpty()) {
+//                apiResponse = new SaiResponse(200, "Details Found Successfully", codeList);
+//            } else {
+//                apiResponse = new SaiResponse(400, "Details not found", regNo);
+//            }
+//
+//        } catch (Exception e) {
+//            apiResponse = new SaiResponse(400, "Details not found", e.getMessage());
+//        }
+//        return apiResponse;
+//
+//    }
+    //new api updated by harsh on 24-11-2026 with check of gate pass done to fetch veh details for servicestock taking
     @GetMapping("/srAccDetailsByRegNo")
-    public SaiResponse srAccDetailsByRegNo(@RequestParam String regNo, @RequestParam String locCd) throws Exception {
-        SaiResponse apiResponse;
+    public SaiResponse srAccDetailsByRegNo(
+            @RequestParam String regNo,
+            @RequestParam String locCd) throws Exception {
+
         try {
+
+            // Check gate pass for latest job card
+            int gatePassCount = servRepo.checkGatePassDone(regNo);
+
+            if (gatePassCount > 0) {
+                return new SaiResponse(
+                        400,
+                        "Gate pass already done for this vehicle",
+                        regNo
+                );
+            }
+
             List<Map> codeList = servRepo.getByRegNoAndLocCd(regNo, locCd);
 
             if (codeList != null && !codeList.isEmpty()) {
-                apiResponse = new SaiResponse(200, "Details Found Successfully", codeList);
-            } else {
-                apiResponse = new SaiResponse(400, "Details not found", regNo);
+                return new SaiResponse(
+                        200,
+                        "Details Found Successfully",
+                        codeList
+                );
             }
 
-        } catch (Exception e) {
-            apiResponse = new SaiResponse(400, "Details not found", e.getMessage());
-        }
-        return apiResponse;
+            return new SaiResponse(400, "Details not found", regNo);
 
+        } catch (Exception e) {
+            return new SaiResponse(400, "Details not found", e.getMessage());
+        }
     }
 
     //used for service stock taking 
