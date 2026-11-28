@@ -98,20 +98,24 @@ public interface SsDmsStockServiceDao extends CrudRepository<SsDmsStockService, 
 //            + "NVL(status,'-') status, OUID from SS_DMS_INV_STOCK_SERVICE where VEH_STATUS not in ('DELIVERED')  AND REGNO=?1 ", nativeQuery = true)
 //    public List<Map> getByRegNo(String regNo);
     // query for stock taking details by reg no - SERVICE
-    @Query(value = "select distinct ab.* from (select aa.REGNO as regNo,\n"
-            + "            nvl((select a.vin from (select vin from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),VIN) vin,\n"
-            + "            nvl((select a.trans_ref_num from (select trans_ref_num from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),JOBCARDNO) jobCardNo,\n"
-            + "            nvl((select a.CHASSIS_num from (select CHASSIS_num from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),aa.chassisno) chassisNo,\n"
-            + "            NVL((select a.ENGINE_NUM from (select ENGINE_NUM from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),aa.ENGINENO) engineNo,\n"
-            + "            nvl((select a.CUST_NAME from (select CUST_NAME from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),CUSTNAME) custName,\n"
-            + "           (select LOC_CD from (select LOC_CD from ss_stock_location_master sd where aa.DMSLOCATION=loc_cd))locCd,\n"
-            + "            nvl((select a.EXECUTIVE from (select EXECUTIVE from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),SERVICEADVISOR) serviceAdvisor,\n"
-            + "            nvl((select a.VARIANT_CD from (select VARIANT_CD from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),VARIANT) model\n"
-            + "            from SS_DMS_INV_STOCK_TAKING_SR aa\n"
-            + "            where regNo=:regNo\n"
-            + "            and regNo not in (select VEHICLE_NO from SS_GATE_PASS_SERVICE where VEHICLE_NO=regNo and SERVICE_REQUEST_NUMBER=jobCardNo)\n"
-            + "            )ab\n"
-            + "           where LOCCD=:locCd", nativeQuery = true)
+    @Query(value = " select distinct ab.*,(select  ATTRIBUTE2 from FND_LOOKUP_VALUES_VL where LOOKUP_CODE=ab.model\n"
+            + "and ATTRIBUTE_CATEGORY='SS_MSIL_SALES_CODE')fuel_desc from (select aa.REGNO as regNo,\n"
+            + "  nvl((select a.vin from (select vin from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),VIN) vin,\n"
+            + "-- nvl((select a.trans_ref_num from (select trans_ref_num from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),JOBCARDNO) jobCardNo,\n"
+            + "  nvl(JOBCARDNO,'-') as JOBCARDNO,\n"
+            + "nvl((select a.CHASSIS_num from (select CHASSIS_num from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),aa.chassisno) chassisNo,\n"
+            + "  NVL((select a.ENGINE_NUM from (select ENGINE_NUM from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),aa.ENGINENO) engineNo,\n"
+            + "  nvl((select a.CUST_NAME from (select CUST_NAME from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),CUSTNAME) custName,\n"
+            + "(select LOC_CD from (select LOC_CD from ss_stock_location_master sd where aa.DMSLOCATION=loc_cd))locCd,\n"
+            + "--nvl((select a.EXECUTIVE from (select EXECUTIVE from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),SERVICEADVISOR)\n"
+            + "  nvl(serviceAdvisor,'-') as serviceAdvisor,\n"
+            + "nvl(COLORDESC,'-') as COLORDESC,\n"
+            + "nvl((select a.VARIANT_CD from (select VARIANT_CD from gd_fdi_trans where ge1=aa.REGNO and trans_type='WI' order by TRANS_DATE desc) a where rownum=1),VARIANT) model\n"
+            + "from SS_DMS_INV_STOCK_TAKING_SR aa\n"
+            + "where regNo=:regNo\n"
+            + "and regNo not in (select VEHICLE_NO from SS_GATE_PASS_SERVICE where VEHICLE_NO=regNo and SERVICE_REQUEST_NUMBER=jobCardNo)\n"
+            + "  )ab\n"
+            + "where LOCCD=:locCd", nativeQuery = true)
     public List<Map> getByRegNoAndLocCd(String regNo, String locCd);
 
 //    //query for stock taking details by chassis no - SERVICE 
@@ -352,35 +356,20 @@ public interface SsDmsStockServiceDao extends CrudRepository<SsDmsStockService, 
 //    public void updateWsStkTrfRecVehStatus(String status, String toLocation, String jobCardNo);
     public Optional<SsDmsStockService> findByRegNo(String regNo);
 
-    @Query(value = "SELECT COUNT(*) "
-            + "FROM SS_GATE_PASS_SERVICE gps "
-            + "WHERE gps.VEHICLE_NO = :regNo "
-            + "AND gps.SERVICE_REQUEST_NUMBER = ( "
-            + "    SELECT NVL( "
-            + "        (SELECT a.TRANS_REF_NUM "
-            + "         FROM ( "
-            + "             SELECT TRANS_REF_NUM "
-            + "             FROM GD_FDI_TRANS "
-            + "             WHERE GE1 = :regNo "
-            + "             AND TRANS_TYPE = 'WI' "
-            + "             AND TRANS_REF_NUM IS NOT NULL "
-            + "             ORDER BY TRANS_DATE DESC "
-            + "         ) a "
-            + "         WHERE ROWNUM = 1 "
-            + "        ), "
-            + "        (SELECT JOBCARDNO "
-            + "         FROM ( "
-            + "             SELECT JOBCARDNO "
-            + "             FROM SS_DMS_INV_STOCK_TAKING_SR "
-            + "             WHERE REGNO = :regNo "
-            + "             AND JOBCARDNO IS NOT NULL "
-            + "             ORDER BY JOBCARDDATE DESC "
-            + "         ) "
-            + "         WHERE ROWNUM = 1 "
-            + "        ) "
-            + "    ) "
-            + "    FROM DUAL "
-            + ")",
+    @Query(value = "SELECT COUNT(*) \n"
+            + "        FROM SS_GATE_PASS_SERVICE gps \n"
+            + "        WHERE gps.VEHICLE_NO = :regNo \n"
+            + "        AND gps.SERVICE_REQUEST_NUMBER = ( \n"
+            + "            SELECT JOBCARDNO \n"
+            + "            FROM ( \n"
+            + "                SELECT JOBCARDNO \n"
+            + "                FROM SS_DMS_INV_STOCK_TAKING_SR \n"
+            + "                WHERE REGNO = :regNo \n"
+            + "                AND JOBCARDNO IS NOT NULL \n"
+            + "                ORDER BY JOBCARDDATE DESC \n"
+            + "            ) \n"
+            + "            WHERE ROWNUM = 1 \n"
+            + "        )",
             nativeQuery = true)
     int checkGatePassDone(String regNo);
 

@@ -232,6 +232,11 @@ public class ServiceBatchNameController {
                 srBatchName.setCreatedBy(input.getCreatedBy());
                 srBatchName.setUpdationDate(currentDate);
                 srBatchName.setUpdatedBy(input.getUpdatedBy() + "-Mobile-Scan");
+                srBatchName.setAttribute1(input.getAttribute1());
+                srBatchName.setAttribute2(input.getAttribute2());
+                srBatchName.setAttribute3(input.getAttribute3());
+                srBatchName.setAttribute4(input.getAttribute4());
+                srBatchName.setAttribute5(input.getAttribute5());
 
                 batchNameSrRepo.save(srBatchName);
                 apiResponse = new SaiResponse(200, "Vehicle Batch Updated Successfully", srBatchName);
@@ -292,6 +297,11 @@ public class ServiceBatchNameController {
                 srBatchName.setCreatedBy(input.getCreatedBy());
                 srBatchName.setUpdationDate(currentDate);
                 srBatchName.setUpdatedBy(input.getUpdatedBy() + "-Mobile-Manually");
+                srBatchName.setAttribute1(input.getAttribute1());
+                srBatchName.setAttribute2(input.getAttribute2());
+                srBatchName.setAttribute3(input.getAttribute3());
+                srBatchName.setAttribute4(input.getAttribute4());
+                srBatchName.setAttribute5(input.getAttribute5());
 
                 batchNameSrRepo.save(srBatchName);
                 apiResponse = new SaiResponse(200, "Vehicle Batch Updated Successfully", srBatchName);
