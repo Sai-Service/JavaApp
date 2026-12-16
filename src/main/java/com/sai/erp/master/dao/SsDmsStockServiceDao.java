@@ -5,15 +5,14 @@
  */
 package com.sai.erp.master.dao;
 
-import com.sai.erp.master.entity.DetailsByVin;
 import com.sai.erp.master.entity.SsDmsStockService;
-import com.sai.erp.master.entity.SsVehStockLogin;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -373,4 +372,11 @@ public interface SsDmsStockServiceDao extends CrudRepository<SsDmsStockService, 
             nativeQuery = true)
     int checkGatePassDone(String regNo);
 
+    @Query(value = "SELECT LOCATIONNAME, CREATIONDATE "
+            + "FROM SS_BATCHCODE_ANDROID_SERVICE "
+            + "WHERE UPPER(REG_NO) = UPPER(:regNo) "
+            + "AND LOWER(BATCHSTATUS) = 'open' "
+            + "ORDER BY CREATIONDATE DESC "
+            + "FETCH FIRST 1 ROWS ONLY", nativeQuery = true)
+    Map<String, Object> findOpenBatchByRegNo(@Param("regNo") String regNo);
 }

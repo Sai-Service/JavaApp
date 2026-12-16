@@ -14,6 +14,7 @@ import com.sai.erp.master.dto.srBatchNameDto;
 import com.sai.erp.master.entity.BatchNameService;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -91,7 +92,42 @@ public class ServiceBatchNameController {
                 );
             }
 
-            return new SaiResponse(400, "Details not found", regNo);
+            // Check whether vehicle is already present in another open batch
+            Map<String, Object> batchDetails
+                    = servRepo.findOpenBatchByRegNo(regNo);
+
+            if (batchDetails != null && !batchDetails.isEmpty()) {
+
+                String locationName = String.valueOf(
+                        batchDetails.get("LOCATIONNAME"));
+
+                Object creationDate = batchDetails.get("CREATIONDATE");
+
+                Map<String, Object> response = new HashMap<String, Object>();
+                response.put("regNo", regNo);
+                response.put("locationname", locationName);
+                response.put("creationdate", creationDate);
+                response.put("remark", "ALREADYINOPENBATCH");
+
+                return new SaiResponse(
+                        400,
+                        "Same vehicle number is already taken at "
+                        + locationName + " on " + creationDate,
+                        response
+                );
+            }
+
+            // Vehicle details not found and not present in any open batch
+            Map<String, String> response = new HashMap<String, String>();
+            response.put("regNo", regNo);
+            response.put("locCd", locCd);
+            response.put("remark", "REGNOTFOUND");
+
+            return new SaiResponse(
+                    200,
+                    "Vehicle details not available",
+                    response
+            );
 
         } catch (Exception e) {
             return new SaiResponse(400, "Details not found", e.getMessage());
