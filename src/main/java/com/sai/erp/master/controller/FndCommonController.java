@@ -8,6 +8,9 @@ package com.sai.erp.master.controller;
 import com.sai.erp.SaiResponse;
 import com.sai.erp.master.dao.FndCommonDao;
 import com.sai.erp.master.dao.SsVehStockLoginDao;
+import com.sai.erp.master.dto.VehicleAutoSuggestDto;
+import com.sai.erp.master.service.VehicleAutoSuggestService;
+import java.util.ArrayList;
 //import com.Main.dao.whatsupcontactlistDao;
 //import com.Main.dto.FndCommonDto;
 import java.util.List;
@@ -31,6 +34,9 @@ public class FndCommonController {
 
     @Autowired
     private SsVehStockLoginDao ssVehLoginRepo;
+
+    @Autowired
+    private VehicleAutoSuggestService vehAutoSugServ;
 
 //..fetches the city code and name..    
     @GetMapping("/cmnType")
@@ -164,5 +170,41 @@ public class FndCommonController {
         }
         return apiResponse;
 
+    }
+
+    @GetMapping("/autoSuggestRegNo")
+    public SaiResponse autoSuggestRegNo(
+            @RequestParam("regNo") String regNo) {
+
+        try {
+
+            List<VehicleAutoSuggestDto> result
+                    = vehAutoSugServ.getVehicleSuggestions(regNo);
+
+            if (result != null && !result.isEmpty()) {
+
+                return new SaiResponse(
+                        200,
+                        "Vehicle Details Found Successfully",
+                        result
+                );
+
+            } else {
+
+                return new SaiResponse(
+                        400,
+                        "No Vehicle Details Found",
+                        new ArrayList<VehicleAutoSuggestDto>()
+                );
+            }
+
+        } catch (Exception e) {
+
+            return new SaiResponse(
+                    400,
+                    "Error While Fetching Vehicle Details",
+                    e.getMessage()
+            );
+        }
     }
 }
