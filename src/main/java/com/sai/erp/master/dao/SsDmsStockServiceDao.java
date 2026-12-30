@@ -114,8 +114,8 @@ public interface SsDmsStockServiceDao extends CrudRepository<SsDmsStockService, 
             + "where regNo=:regNo\n"
             + "and regNo not in (select VEHICLE_NO from SS_GATE_PASS_SERVICE where VEHICLE_NO=regNo and SERVICE_REQUEST_NUMBER=jobCardNo)\n"
             + "  )ab\n"
-            + "where LOCCD=:locCd", nativeQuery = true)
-    public List<Map> getByRegNoAndLocCd(String regNo, String locCd);
+            + "where LOCCD in (:locCd)", nativeQuery = true)
+    public List<Map> getByRegNoAndLocCd(String regNo, List<String> locCd);
 
 //    //query for stock taking details by chassis no - SERVICE 
 //    @Query(value = "select REGNO, CHASSISNO, JOBCARDNO, nvl(MODELDESC,'-') MODELDESC , nvl(VARIANT,'') VARIANT,nvl(to_char(JOBCARDDATE),'-') JOBCARDDATE,  nvl(ERPACCTNO,0) ERPACCTNO ,PHYSICALLOCATION, VEH_STATUS, \n"

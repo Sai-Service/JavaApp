@@ -67,7 +67,7 @@ public class ServiceBatchNameController {
     @GetMapping("/srAccDetailsByRegNo")
     public SaiResponse srAccDetailsByRegNo(
             @RequestParam String regNo,
-            @RequestParam String locCd) throws Exception {
+            @RequestParam List<String> locCd) throws Exception {
 
         try {
 
@@ -120,7 +120,7 @@ public class ServiceBatchNameController {
             // Vehicle details not found and not present in any open batch
             Map<String, String> response = new HashMap<String, String>();
             response.put("regNo", regNo);
-            response.put("locCd", locCd);
+            response.put("locCd", String.join(",", locCd));
             response.put("remark", "REGNOTFOUND");
 
             return new SaiResponse(
